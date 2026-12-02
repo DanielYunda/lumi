@@ -230,6 +230,16 @@ export function reaccionarAlToque() {
 
 export const elemento = contenedor;
 
+// Se cumple cuando Lumi ya se dibujó por primera vez (modelo cargado y sus materiales preparados),
+// o cuando el 3D no pudo cargar. app.js lo espera antes de conectar la llamada: así preparar el 3D
+// (una sola vez, al abrir la página) no compite con la voz del saludo.
+let avisarListo;
+export const listo = new Promise((resolver) => { avisarListo = resolver; });
+function marcarListo() {
+  avisarListo?.();
+  avisarListo = null;
+}
+
 // ---------- La boca: un lienzo de dibujo convertido en textura ----------
 const lienzoBoca = document.createElement('canvas');
 lienzoBoca.width = 320; // suficiente para la boca en pantalla, y la textura que se sube en cada cambio pesa menos
@@ -422,6 +432,7 @@ function brilloPropio(material) {
 function mostrarFallo(texto) {
   cargando.textContent = texto;
   cargando.hidden = false;
+  marcarListo(); // sin 3D la llamada funciona igual: no hay nada que esperar
 }
 
 // ---------- Poses: se calculan una vez al cargar ----------
@@ -646,6 +657,7 @@ function cuadro() {
   for (const anillo of anillos) anillo.material.opacity = 0.65 + pulso * 0.3 * vida;
 
   renderer.render(escena, camara);
+  if (modelo && avisarListo) marcarListo(); // primer dibujo con el modelo: ya está todo preparado
 }
 
 // Capa 4 · Reacción y capa 3 · Voz: cejas y parpadeo (formas del modelo) y la boca pintada.

@@ -41,6 +41,9 @@ async function iniciar() {
   try {
     await pedirMicrofono();
     const signedUrl = await pedirSignedUrl();
+    // Si tocaron «Hablar» apenas abrió la página, espera a que Lumi 3D termine de prepararse (máximo 8 s):
+    // así cargar el modelo no compite con el audio del saludo, que era lo que trababa la primera llamada.
+    await Promise.race([lumi.listo, new Promise((listo) => setTimeout(listo, 8000))]);
 
     conversacion = await Conversation.startSession({
       signedUrl,

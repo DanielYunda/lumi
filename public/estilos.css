@@ -261,8 +261,10 @@ button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; 
   .zona-lumi { min-height: 72dvh; justify-content: center; }
   .presentacion { align-self: flex-start; text-align: left; }
   .capacidades { justify-content: flex-start; }
-  .lumi { width: min(34vw, 320px); }
-  .tarjeta { position: absolute; top: 34%; right: 0; width: 250px; }
+  /* Lumi a la izquierda de su zona y la tarjeta a la derecha, para que la cabeza 3D (más ancha que
+     el dibujo original) no tape los datos. La tarjeta va encima del lienzo por si se cruzan. */
+  .lumi { width: min(34vw, 320px); align-self: flex-start; margin-left: 2%; }
+  .tarjeta { position: absolute; top: 30%; right: 0; width: 230px; z-index: 2; }
   .transcripcion { max-height: none; }
   .panel { align-self: center; height: min(72dvh, 640px); }
 }
