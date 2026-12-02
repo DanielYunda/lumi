@@ -24,7 +24,7 @@ Para correrlo: `npm install`, copia `.env.example` como `.env` y llénalo, y lue
 - Me guió paso a paso mientras yo escribía el servidor y configuraba el agente, explicándome cada concepto, y me ayudó a pulir el prompt y el FAQ.
 - En la parte de la página escribió el código: la página, el motor de lipsync, el avatar 3D con sus gestos, el script de Blender y las pruebas. En cada decisión me explicó por qué y qué alternativa descartó.
 - Diagnosticó los problemas que encontré con mediciones (rendimiento, audio, movimiento) antes de corregirlos.
-- Redactó este README.
 
 **ChatGPT** generó, a partir de mis indicaciones, la hoja de personaje de referencia y los cambios de diseño.
+
 
