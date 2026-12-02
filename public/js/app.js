@@ -5,6 +5,7 @@
 import { Conversation, stripAudioTags } from 'https://esm.sh/@elevenlabs/client@1.38.0';
 import * as lumi from './lumi.js';
 import * as ui from './ui.js';
+import { numerosEnCifras } from './numeros.js';
 
 let conversacion = null;
 let conectando = false;
@@ -173,7 +174,9 @@ function alCambiarModo({ mode }) {
 
 function alRecibirMensaje({ message, role }) {
   // El texto puede traer etiquetas de audio como [Con calidez]: se quitan antes de mostrarlo.
-  ui.agregarMensaje(role, stripAudioTags(message));
+  // Lumi dice los números con palabras para que la voz los lea bien; en el chat se muestran en cifras.
+  const texto = stripAudioTags(message);
+  ui.agregarMensaje(role, role === 'user' ? texto : numerosEnCifras(texto));
   // El SDK no avisa cuándo "piensa": si llega tu frase y Lumi aún no habla, está pensando.
   if (role === 'user' && modoAgente === 'listening' && !saludando) {
     lumi.setModo('pensando');

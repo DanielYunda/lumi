@@ -111,7 +111,7 @@ const GIRO_DEL_GESTO = { explicarR: -0.08, explicarL: 0.08, senalar: -0.06, yo: 
 // El resto del cuerpo: inclinarse (+ hacia adelante), ladear y bajar la cabeza, rebotar.
 const CUERPO_EXPRESION = {
   neutral: {},
-  feliz: { rebote: 0.012 },
+  feliz: {},
   preocupada: { inclinar: 0.06, cabezaAbajo: 0.12, cabezaLado: 0.06 },
   sorprendida: { inclinar: -0.07, cabezaAbajo: -0.08 },
   firme: { inclinar: -0.02, cabezaAbajo: -0.05 },
@@ -143,7 +143,7 @@ const mallasConFormas = [];
 let reposoBrazos = null;   // giro de reposo de cada hueso del brazo
 const reposoManos = {};    // dónde quedan las manos en el modelo, sin pose
 const manos = {};          // punto actual (suavizado) de cada mano y su codo
-const cuerpo = { inclinar: 0, girar: 0, cabezaAbajo: 0, cabezaGiro: 0, cabezaLado: 0, rebote: 0 };
+const cuerpo = { inclinar: 0, girar: 0, cabezaAbajo: 0, cabezaGiro: 0, cabezaLado: 0 };
 let gestoActual = 'abrir';
 let cambioDeGesto = 0;
 let actividad = 0;         // qué tanto está hablando ahora (para gesticular o relajarse)
@@ -157,7 +157,6 @@ const bocaCara = { neutral: 1, feliz: 0, preocupada: 0, sorprendida: 0, firme: 0
 const pesos = { saludo: 0, habla: 0, mirarX: 0, mirarY: 0, cursor: 0 };
 let mirada = { x: 0, y: 0 };
 let proximoParpadeo = 2000;
-let inicioSalto = -1e9;
 let materialRayo = null;
 let anillos = [];
 let reposoTorso = null;   // giro de reposo del torso y la cabeza, tal como vienen del modelo
@@ -176,7 +175,6 @@ export function modo() {
 
 export function setExpresion(expresion) {
   if (!EXPRESIONES.has(expresion)) return false;
-  if (expresion === 'sorprendida' && expresionActual !== 'sorprendida') inicioSalto = performance.now();
   expresionActual = expresion;
   contenedor.dataset.expresion = expresion;
   return true;
@@ -222,7 +220,6 @@ export function mirarHacia(x, y) {
 export function reaccionarAlToque() {
   const anterior = expresionActual;
   setExpresion('sorprendida');
-  inicioSalto = performance.now();
   setTimeout(() => {
     if (expresionActual === 'sorprendida') setExpresion(anterior);
   }, 900);
@@ -299,6 +296,10 @@ function pintarBoca(voz) {
   texturaBoca.needsUpdate = true;
 }
 
+// La forma de la boca de la expresión que se pintó último: la lengua se recorta dentro de ella,
+// para que nunca asome por fuera (parecía que Lumi sacaba la lengua).
+let formaDeExpresion = null;
+
 function pintarPieza(pieza) {
   if (pieza.trazo) {
     pincel.strokeStyle = COLORES.trazo;
@@ -306,11 +307,23 @@ function pintarPieza(pieza) {
     pincel.stroke(new Path2D(pieza.trazo));
   }
   if (pieza.relleno) {
+    formaDeExpresion = new Path2D(pieza.relleno);
     pincel.fillStyle = COLORES.interior;
-    pincel.fill(new Path2D(pieza.relleno));
+    pincel.fill(formaDeExpresion);
   }
-  if (pieza.elipse) pintarElipse(pieza.elipse, COLORES.interior);
-  if (pieza.lengua) pintarElipse(pieza.lengua, COLORES.lengua);
+  if (pieza.elipse) {
+    const [cx, cy, rx, ry] = pieza.elipse;
+    formaDeExpresion = new Path2D();
+    formaDeExpresion.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    pincel.fillStyle = COLORES.interior;
+    pincel.fill(formaDeExpresion);
+  }
+  if (pieza.lengua) {
+    pincel.save();
+    if (formaDeExpresion) pincel.clip(formaDeExpresion);
+    pintarElipse(pieza.lengua, COLORES.lengua);
+    pincel.restore();
+  }
 }
 
 function pintarElipse([cx, cy, rx, ry], color) {
@@ -520,7 +533,7 @@ function elegirGesto(ahora) {
 
 // Inclinación del torso y de la cabeza: suma lo que pide la expresión, el modo y el gesto.
 function objetivoCuerpo() {
-  const objetivo = { inclinar: 0, girar: 0, cabezaAbajo: 0, cabezaGiro: 0, cabezaLado: 0, rebote: 0 };
+  const objetivo = { inclinar: 0, girar: 0, cabezaAbajo: 0, cabezaGiro: 0, cabezaLado: 0 };
   for (const fuente of [CUERPO_EXPRESION[expresionActual], CUERPO_MODO[modoActual]]) {
     for (const [parte, valor] of Object.entries(fuente ?? {})) objetivo[parte] += valor;
   }
@@ -599,11 +612,9 @@ function cuadro() {
 
     // Capa 1 · Vida: respira, cambia el peso de un pie a otro, rebota si está feliz, salta si se sorprende.
     const respiro = Math.sin(reloj * 2 * Math.PI / 3.4);
-    const salto = Math.max(0, Math.sin(Math.min(1, (ahora - inicioSalto) / 320) * Math.PI));
-    const rebote = Math.abs(Math.sin(reloj * 2 * Math.PI * 1.1)) * cuerpo.rebote;
     const peso = Math.sin(reloj * 2 * Math.PI / 9);
     modelo.rotation.set(0, Math.sin(reloj * 2 * Math.PI / 7) * 0.06 * vida, peso * 0.02 * vida);
-    modelo.position.set(-peso * 0.01 * vida, (respiro * 0.006 + rebote) * vida + salto * 0.06, 0);
+    modelo.position.set(-peso * 0.01 * vida, respiro * 0.003 * vida, 0); // sin saltos: solo respira
     modelo.updateMatrixWorld(true);
 
     // Capa 2 y 4 · El torso se inclina y gira según el modo, la expresión y el gesto.

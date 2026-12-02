@@ -11,7 +11,7 @@
 //   o  O                → ovalada y alta
 //   u  U                → redonda y pequeña
 //   f  F                → dientes de arriba sobre el labio de abajo
-//   l  L                → abierta, con la lengua arriba
+//   l  L                → abierta, con los dientes a la vista
 //   r  R                → dientes un poco separados
 export const VISEMAS = ['m', 'a', 'e', 'i', 'o', 'u', 'f', 'l', 'r'];
 
@@ -235,7 +235,7 @@ function tipoDeLetra(caracter, siguiente, anterior) {
   if (c === 's' || c === 'z' || (c === 'c' && /[eiéí]/.test(sig))) {
     return { tipo: 'sibilante', visema: 'i', abertura: 0.15, letra: c };
   }
-  if (c === 'l') return { tipo: 'liquida', visema: 'l', abertura: null, letra: c }; // lengua arriba
+  if (c === 'l') return { tipo: 'liquida', visema: 'l', abertura: null, letra: c }; // forma propia, abre como sus vecinas
   if (c === 'r') return { tipo: 'liquida', visema: 'r', abertura: null, letra: c }; // dientes un poco separados
   if (/[a-zñ]/.test(c)) return { tipo: 'consonante', visema: null, abertura: null, letra: c }; // la decide coarticular()
   if (/\s/.test(c)) return { tipo: 'espacio', visema: null, abertura: null, letra: c };        // entre palabras no se cierra

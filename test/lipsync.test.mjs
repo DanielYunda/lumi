@@ -60,7 +60,7 @@ test('M, B y P cierran los labios del todo', () => {
   }
 });
 
-test('En «la» la L no cierra la boca y lleva la lengua arriba', () => {
+test('En «la» la L no cierra la boca y tiene su propia forma', () => {
   const { porLetra } = simular('hola, la luz');
   const l = porLetra[6]; // la L de «la»
   assert.equal(l.c, 'l');
