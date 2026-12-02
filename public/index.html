@@ -3,10 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ruta Energía · Lumi</title>
+  <meta name="description" content="Habla con Lumi, la asistente de voz de Ruta Energía: consulta tu factura, reporta una falla o resuelve tus dudas.">
+  <meta name="theme-color" content="#0b1433">
+  <title>Ruta Energía · Habla con Lumi</title>
+  <link rel="stylesheet" href="estilos.css">
+  <!-- Dónde está Three.js (versión exacta, para que una actualización no cambie nada sin que lo sepamos) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <h1>Lumi está en construcción</h1>
-  <p>Aquí vivirá Lumi en la fase 3.</p>
+  <header class="encabezado">
+    <div class="marca">
+      <svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-logo" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#5ee6d0" />
+            <stop offset="1" stop-color="#7b6cff" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#g-logo)" />
+        <path d="M23 7 12 22h7l-2 11 11-16h-7z" fill="#fff" />
+      </svg>
+      <span>Ruta <strong>Energía</strong></span>
+    </div>
+    <button id="subtitulos" class="boton-secundario" type="button" aria-pressed="false"
+            title="Subtítulos grandes">Aa</button>
+  </header>
+
+  <main class="escena">
+    <!-- Zona de Lumi: presentación, el personaje, la tarjeta y el estado -->
+    <section class="zona-lumi" aria-label="Lumi">
+      <div class="presentacion">
+        <h1>Hola, soy <span>Lumi</span></h1>
+        <p>Tu asistente virtual de Ruta Energía</p>
+        <ul class="capacidades" aria-label="Lo que Lumi puede hacer">
+          <li>Consulta tu factura</li>
+          <li>Reporta fallas</li>
+          <li>Resuelve tus dudas</li>
+        </ul>
+      </div>
+
+      <div class="tarjeta" id="tarjeta" hidden role="status" aria-live="polite">
+        <p class="tarjeta-titulo" id="tarjeta-titulo"></p>
+        <p class="tarjeta-detalle" id="tarjeta-detalle"></p>
+      </div>
+
+      <!--
+        Lumi: un lienzo donde Three.js dibuja el modelo 3D hecho en Blender (modelo/lumi.glb).
+        js/lumi.js la anima; data-modo y data-expresion solo encienden las ondas y las burbujas de encima.
+      -->
+      <div class="lumi" id="lumi3d" role="img" aria-label="Lumi, la asistente de Ruta Energía"
+           data-modo="reposo" data-expresion="neutral">
+        <canvas id="lienzo-3d"></canvas>
+        <!-- Ondas (escuchando) y burbujas con duda (pensando) -->
+        <div class="ondas-3d" aria-hidden="true"><span></span><span></span></div>
+        <div class="burbujas-3d" aria-hidden="true"><span></span><span></span><b>?</b></div>
+        <p class="cargando-3d" id="cargando-3d">Cargando a Lumi…</p>
+      </div>
+
+      <p class="estado" id="estado" aria-live="polite">Toca «Hablar con Lumi» para empezar</p>
+    </section>
+
+    <!-- Panel: avisos, transcripción y botones -->
+    <section class="panel" aria-label="Conversación">
+      <div class="panel-cabecera">
+        <h2>Conversación</h2>
+        <span class="punto-en-vivo" aria-hidden="true"></span>
+      </div>
+      <div class="aviso" id="aviso" role="alert" hidden></div>
+      <ol class="transcripcion" id="transcripcion" aria-live="polite"
+          aria-label="Transcripción de la conversación"></ol>
+      <!-- En celular, esta barra queda fija abajo, donde llega el pulgar -->
+      <div class="acciones">
+        <p class="nota-mic">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9z" /></svg>
+          Usamos tu micrófono solo para que Lumi te escuche durante la llamada.
+        </p>
+        <div class="controles">
+          <button id="hablar" class="boton-principal" type="button">Hablar con Lumi</button>
+          <button id="colgar" class="boton-colgar" type="button" disabled>Colgar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">Demo de prueba técnica · Ruta Energía es una empresa ficticia</footer>
 </body>
 </html>

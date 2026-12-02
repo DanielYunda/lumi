@@ -1,0 +1,320 @@
+/* =========================================================
+   Ruta Energía · Lumi
+   1. Colores y base   2. Página   3. Lumi 3D (lienzo, ondas y burbujas)
+   ========================================================= */
+
+/* ---------- 1. Colores y base ---------- */
+:root {
+  --fondo: #0b1433;
+  --fondo-2: #121f4d;
+  --vidrio: rgba(20, 32, 78, 0.55);
+  --borde: rgba(140, 150, 255, 0.22);
+  --violeta: #5b4de0;
+  --violeta-claro: #a493ff;
+  --turquesa: #5ee6d0;
+  --cian: #57e9ff;
+  --lima: #d4ff5c;
+  --amarillo: #ffd84a;
+  --rojo: #ff7a8a;
+  --texto: #eef2ff;
+  --texto-suave: #aeb8de;
+  --radio: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 28% 35%, rgba(94, 230, 208, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 75%, rgba(123, 108, 255, 0.18), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 26px 26px;
+}
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+
+/* ---------- 2. Página ---------- */
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 14px 16px;
+}
+
+.marca { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; letter-spacing: 0.01em; }
+.marca strong { color: var(--turquesa); }
+.marca-logo { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(94, 230, 208, 0.45)); }
+
+.boton-secundario {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--vidrio);
+  color: var(--texto);
+  font-weight: 700;
+}
+.boton-secundario[aria-pressed="true"] { background: var(--violeta); border-color: var(--violeta-claro); }
+
+/* Celular primero: una sola columna */
+.escena {
+  flex: 1;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 16px 16px;
+}
+
+.zona-lumi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.presentacion { order: 1; text-align: center; }
+.presentacion h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2.5rem); line-height: 1.15; }
+.presentacion h1 span {
+  background: linear-gradient(90deg, var(--turquesa), var(--lima));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.presentacion p { margin: 2px 0 8px; color: var(--texto-suave); }
+
+.capacidades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.capacidades li {
+  padding: 4px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--vidrio);
+  font-size: 0.8rem;
+}
+.capacidades li::before { content: "● "; color: var(--turquesa); }
+
+/* El lienzo de Lumi 3D, con la proporción de la hoja de personaje (300 × 480).
+   Sin filter: drop-shadow: sobre un lienzo 3D obliga a recomponerlo en cada cuadro. */
+.lumi {
+  order: 2;
+  position: relative;
+  width: min(64vw, 290px);
+  aspect-ratio: 300 / 480;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.estado {
+  order: 4;
+  margin: 2px 0 0;
+  min-height: 1.5em;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Tarjeta: en celular va debajo de Lumi; en computador, a su lado */
+.tarjeta {
+  order: 3;
+  width: min(100%, 340px);
+  padding: 12px 16px;
+  border: 1px solid rgba(94, 230, 208, 0.55);
+  border-radius: var(--radio);
+  background: linear-gradient(135deg, rgba(30, 46, 102, 0.95), rgba(42, 30, 120, 0.95));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 28px rgba(94, 230, 208, 0.18);
+  animation: aparecer-tarjeta 0.45s cubic-bezier(.2, .9, .3, 1.2);
+}
+.tarjeta[hidden] { display: none; }
+.tarjeta-titulo {
+  margin: 0;
+  color: var(--turquesa);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tarjeta-detalle { margin: 2px 0 0; font-size: 1.3rem; font-weight: 800; }
+
+@keyframes aparecer-tarjeta {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Panel de vidrio con la conversación */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  background: var(--vidrio);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.panel-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.panel-cabecera h2 { margin: 0; font-size: 1rem; letter-spacing: 0.02em; }
+.punto-en-vivo { width: 10px; height: 10px; border-radius: 50%; background: #5a6488; }
+.en-llamada .punto-en-vivo { background: var(--turquesa); box-shadow: 0 0 0 0 rgba(94, 230, 208, 0.6); animation: en-vivo 1.6s infinite; }
+@keyframes en-vivo { 70% { box-shadow: 0 0 0 10px rgba(94, 230, 208, 0); } 100% { box-shadow: 0 0 0 0 rgba(94, 230, 208, 0); } }
+
+.aviso {
+  padding: 12px 14px;
+  border: 1px solid var(--rojo);
+  border-radius: 12px;
+  background: rgba(255, 122, 138, 0.12);
+}
+.aviso[hidden] { display: none; }
+
+.transcripcion {
+  flex: 1;
+  min-height: 130px;
+  max-height: 32dvh;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 14px;
+  background: rgba(8, 14, 38, 0.55);
+  border: 1px solid rgba(140, 150, 255, 0.14);
+}
+.transcripcion:empty::before { content: "Aquí aparecerá la conversación."; color: var(--texto-suave); }
+.transcripcion li { margin: 0 0 8px; overflow-wrap: anywhere; animation: entrar-linea 0.25s ease; }
+.transcripcion li:last-child { margin-bottom: 0; }
+.transcripcion .quien { font-weight: 700; margin-right: 4px; }
+.transcripcion .de-lumi .quien { color: var(--turquesa); }
+.transcripcion .de-usuario .quien { color: var(--amarillo); }
+@keyframes entrar-linea { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Bonus de accesibilidad: subtítulos grandes */
+.subtitulos-grandes .transcripcion { font-size: 1.35rem; line-height: 1.45; max-height: 44dvh; }
+
+.nota-mic { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--texto-suave); font-size: 0.85rem; }
+.nota-mic svg { flex: none; width: 18px; height: 18px; fill: var(--turquesa); }
+
+.controles { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+
+.boton-principal, .boton-colgar { min-height: 52px; border: 0; border-radius: 14px; font-weight: 800; }
+.boton-principal {
+  background: linear-gradient(90deg, var(--turquesa), #9bf5a8);
+  color: #0b1433;
+  box-shadow: 0 6px 22px rgba(94, 230, 208, 0.35);
+}
+.boton-colgar { background: var(--rojo); color: #0b1433; }
+
+.acciones { display: flex; flex-direction: column; gap: 8px; }
+
+.pie { padding: 10px 16px 16px; color: var(--texto-suave); font-size: 0.75rem; text-align: center; }
+
+/* Celular: la barra de acciones queda fija abajo para que "Hablar con Lumi" siempre se vea */
+@media (max-width: 859px) {
+  body { padding-bottom: 150px; }
+  /* Un backdrop-filter en el panel haría que la barra fija se ancle al panel y no a la pantalla */
+  .panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 32, 78, 0.75); }
+  .acciones {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background: rgba(11, 20, 51, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+  }
+  .nota-mic { font-size: 0.78rem; }
+  .presentacion h1 { font-size: 1.4rem; }
+  .capacidades li { font-size: 0.74rem; padding: 3px 9px; }
+}
+
+/* Computador: Lumi a la izquierda, conversación a la derecha */
+@media (min-width: 860px) {
+  .escena { grid-template-columns: 1.2fr 1fr; align-items: stretch; gap: 28px; }
+  .zona-lumi { min-height: 72dvh; justify-content: center; }
+  .presentacion { align-self: flex-start; text-align: left; }
+  .capacidades { justify-content: flex-start; }
+  .lumi { width: min(34vw, 320px); }
+  .tarjeta { position: absolute; top: 34%; right: 0; width: 250px; }
+  .transcripcion { max-height: none; }
+  .panel { align-self: center; height: min(72dvh, 640px); }
+}
+
+/* ---------- 3. Lumi 3D ----------
+   El personaje lo dibuja Three.js en un lienzo (js/lumi.js). Aquí solo va lo que está encima. */
+.lumi canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+.cargando-3d {
+  position: absolute;
+  inset: 45% 0 auto;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.cargando-3d[hidden] { display: none; }
+
+/* Ondas al escuchar y burbujas al pensar: HTML encima del lienzo, encendidas por data-modo. */
+.ondas-3d, .burbujas-3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+/* Las ondas van del lado de la mano que escucha (el izquierdo de Lumi = la derecha de la pantalla). */
+.ondas-3d { top: 22%; right: 0; width: 18%; height: 14%; }
+.ondas-3d span {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--turquesa);
+  border-color: transparent var(--turquesa) transparent transparent;
+  border-radius: 50%;
+  animation: onda-3d 1.2s ease-out infinite;
+}
+.ondas-3d span + span { inset: 18%; animation-delay: 0.4s; }
+.burbujas-3d { top: 8%; right: 4%; width: 22%; height: 16%; }
+.burbujas-3d span { position: absolute; border-radius: 50%; background: rgba(238, 242, 255, 0.85); }
+.burbujas-3d span:nth-child(1) { width: 12%; aspect-ratio: 1; left: 0; bottom: 0; }
+.burbujas-3d span:nth-child(2) { width: 20%; aspect-ratio: 1; left: 18%; bottom: 22%; }
+.burbujas-3d b {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: var(--amarillo);
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  animation: duda-3d 1.4s ease-in-out infinite;
+}
+.lumi[data-modo="escuchando"] .ondas-3d,
+.lumi[data-modo="pensando"] .burbujas-3d { opacity: 1; }
+
+@keyframes onda-3d { from { opacity: 0.9; scale: 0.7; } to { opacity: 0; scale: 1.15; } }
+@keyframes duda-3d { 50% { translate: 0 -4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ondas-3d span, .burbujas-3d b { animation: none; }
+}
+
+/* Bonus de accesibilidad: con "reducir movimiento", js/lumi.js apaga lo decorativo (balanceo, rebote);
+   la boca y los gestos siguen, porque comunican. */
