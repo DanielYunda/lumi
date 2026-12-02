@@ -40,15 +40,7 @@ function valorDe(palabras) {
 // Desde 10.000 se usa punto de miles, como en Colombia; los años (2026) y números cortos van sin él.
 const conMiles = (n) => (n >= 10000 ? n.toLocaleString('es-CO') : String(n));
 
-// Convierte un grupo de palabras-número en cifras.
-function cifrasDe(grupo) {
-  const palabras = grupo.filter((p) => p !== 'y');
-  // Dígito por dígito ("uno, cero, cuatro"): si todas son dígitos sueltos y hay al menos tres.
-  if (palabras.length >= 3 && palabras.every((p) => sinTildes(p) in DIGITOS)) {
-    return palabras.map((p) => DIGITOS[sinTildes(p)]).join('');
-  }
-  return conMiles(valorDe(palabras));
-}
+const esDigito = (p) => sinTildes(p ?? '') in DIGITOS;
 
 export function numerosEnCifras(texto) {
   if (!texto) return texto;
@@ -63,13 +55,22 @@ export function numerosEnCifras(texto) {
       i++;
       continue;
     }
-    // Junta las palabras-número seguidas (separadas solo por espacios, comas o "y").
+    // 1. Un número compuesto: palabras-número seguidas, separadas solo por espacios o "y"
+    //    ("ciento ochenta y seis mil"). Una coma lo termina: "seiscientos uno, quinientos…" son dos.
     const grupo = [palabra];
     let j = i + 1;
-    while (j + 1 < partes.length && /^[\s,]*$/.test(partes[j])
+    while (j + 1 < partes.length && /^\s+$/.test(partes[j])
       && (esNumero(partes[j + 1]) || (partes[j + 1] === 'y' && esNumero(partes[j + 3] ?? '')))) {
       grupo.push(partes[j + 1]);
       j += 2;
+    }
+    // 2. Si son dígitos sueltos ("uno, cero, cuatro", "cero uno, dos tres"), se leen dígito por dígito
+    //    y siguen aunque haya comas en medio.
+    if (grupo.every(esDigito)) {
+      while (j + 1 < partes.length && /^[\s,]+$/.test(partes[j]) && esDigito(partes[j + 1])) {
+        grupo.push(partes[j + 1]);
+        j += 2;
+      }
     }
     // "un", "una" o "uno" sueltos son artículos ("una falla"), no números.
     if (grupo.length === 1 && ['un', 'una', 'uno'].includes(sinTildes(palabra))) {
@@ -77,7 +78,9 @@ export function numerosEnCifras(texto) {
       i++;
       continue;
     }
-    salida.push(cifrasDe(grupo));
+    salida.push(grupo.every(esDigito)
+      ? grupo.map((p) => DIGITOS[sinTildes(p)]).join('')
+      : conMiles(valorDe(grupo.filter((p) => p !== 'y'))));
     i = j;
   }
   return salida.join('')

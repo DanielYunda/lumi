@@ -36,9 +36,12 @@ app.get('/cuentas/:numero',auth, (req,res) => {const numero = req.params.numero;
 console.log('consulta de cuentas', numero);
 
 const cuenta = CUENTAS.get(numero);
+// Una cuenta que no existe NO es un error del sistema: se responde 200 con encontrada:false.
+// Así el agente distingue "verifica tu número" de "el sistema no responde" (que sí es una falla).
 if (!cuenta){
-    return res.status(404).json({error:'cuenta_no_encontrada'})}
-    res.json({cuenta:numero,...cuenta});
+    return res.json({ encontrada: false, cuenta: numero, mensaje: 'No existe una cuenta con ese número' });
+}
+    res.json({ encontrada: true, cuenta: numero, ...cuenta });
 });
 
 app.post('/fallas', auth, (req, res) => {

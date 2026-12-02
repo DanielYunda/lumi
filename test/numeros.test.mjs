@@ -22,6 +22,11 @@ test('Fechas y cantidades', () => {
   assert.equal(c('El tiempo estimado es de tres horas.'), 'El tiempo estimado es de 3 horas.');
 });
 
+test('Teléfono de atención y horario', () => {
+  assert.equal(c('marcar la línea seiscientos uno, quinientos cincuenta y cinco, cero uno, dos tres, de lunes a sábado de siete de la mañana a siete de la noche.'),
+    'marcar la línea 601, 555, 0123, de lunes a sábado de 7 de la mañana a 7 de la noche.');
+});
+
 test('Los artículos no se tocan', () => {
   assert.equal(c('Registré una falla y un reporte.'), 'Registré una falla y un reporte.');
   assert.equal(c('Hola, soy Lumi, ¿cómo puedo ayudarte?'), 'Hola, soy Lumi, ¿cómo puedo ayudarte?');
